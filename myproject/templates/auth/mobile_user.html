@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ru">
+{% load static %}
+{% load currency_tags %}
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <link rel="icon" href="{% static 'images/shop-icon.png' %}" type="image/x-icon">
+    <link rel="stylesheet" href="{% static 'css/mobile.css' %}">
+    
+    <title>Shop</title>
+</head>
+
+<body>
+    <header>
+        <div class="back">
+            <div class="container">
+                <nav>
+                    <div class="input-search">
+                        <form action="{% url 'personalCabin' %}" method="get">
+                            <input class="search" type="text" name="q" placeholder="Найти товар"
+                                value="{{ query|default:'' }}">
+                            <button type="submit" style="display: none;">Поиск</button>
+                        </form>
+                    </div>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <div class="mobile-bottom-nav">
+        <a href="{% url 'personalCabin' %}" class="nav-item"><img src="{% static 'images/home.png' %}" alt=""></a>
+        <a href="{% url 'user_dilivery' %}" class="nav-item"><img src="{% static 'images/dilivery.png' %}" alt=""></a>
+        <a href="{% url 'user_favorite' %}" class="nav-item"><img src="{% static 'images/favorite.png' %}" alt=""></a>
+        <a href="{% url 'user_buscet' %}" class="nav-item"><img src="{% static 'images/busket.png' %}" alt=""></a>
+        <a href="{% url 'mobile' %}" style="width: 35px;" class="nav-item"><img src="{% static 'images/profile.png' %}"
+                alt=""></a>
+    </div>
+
+    <div class="content-container">
+        <div class="currency">
+            <h2 class="currency-title">Валюта</h2>
+            <div class="currency-menu">
+                <div class="currency-item" data-currency="RUB"><span class="cur">RUB</span> <span class="name">Российский рубль</span></div>
+                <div class="currency-item" data-currency="USD"><span class="cur">USD</span> <span class="name">Доллар США</span></div>
+                <div class="currency-item" data-currency="KZT"><span class="cur">KZT</span> <span class="name">Казахский тенге</span></div>
+                <div class="currency-item" data-currency="KGS"><span class="cur">KGS</span> <span class="name">Киргизский Сом</span></div>
+                <div class="currency-item" data-currency="UZS"><span class="cur">UZS</span> <span class="name">Узбекский сум</span></div>
+            </div>
+            <a class="logout-link" href="{% url 'logout' %}">Выход</a>
+        </div>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const currencyItems = document.querySelectorAll('.currency-item');
+            const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+            
+            const savedCurrency = "{{ current_currency|default:'RUB' }}";
+            currencyItems.forEach(item => {
+                if (item.getAttribute('data-currency') === savedCurrency) {
+                    item.classList.add('active');
+                }
+            });
+
+                currencyItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    const newCurrency = this.getAttribute('data-currency');
+                    fetch('/set_currency/', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded',
+                            'X-CSRFToken': csrfToken
+                        },
+                        body: `currency=${newCurrency}`
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.status === 'success') {
+                            window.location.href = "{% url 'personalCabin' %}";
+                        } else {
+                            console.error('Ошибка смены валюты:', data.message);
+                        }
+                    })
+                    .catch(error => console.error('Ошибка:', error));
+                });
+            });
+        });
+    </script>
+</body>
+</html>

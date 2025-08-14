@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+{% extends 'base.html' %}
+{% load static %}
+{% load currency_tags %}
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="{% static 'images/shop-icon.png' %}" type="image/x-icon">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <title>Shop</title>
+</head>
+
+<body>
+    <header>
+        <div class="back">
+            <div class="container">
+                <nav>
+                    <div class="input-search">
+                        <form action="{% url 'personalCabin' %}" method="get">
+                            <input class="search" type="text" name="q" placeholder="Найти товар"
+                                value="{{ query|default:'' }}">
+                            <button type="submit" style="display: none;">Поиск</button>
+                        </form>
+                    </div>
+                    <div class="navigation-links">
+                        <a href="{% url 'personalCabin' %}" class="navigation-icon-link">
+                            <img src="{% static 'images/home.png' %}" alt="Главная">
+                            <span>Главная</span>
+                        </a>
+                        <a href="{% url 'user_dilivery' %}" class="navigation-icon-link">
+                            <img src="{% static 'images/dilivery.png' %}" alt="Доставки">
+                            <span>Доставки</span>
+                        </a>
+                        <a href="{% url 'user_favorite' %}" class="navigation-icon-link">
+                            <img src="{% static 'images/favorite.png' %}" alt="Избранное">
+                            <span>Избранное</span>
+                        </a>
+                        <a href="{% url 'user_buscet' %}" class="navigation-icon-link">
+                            <img src="{% static 'images/busket.png' %}" alt="Корзина">
+                            <span>Корзина</span>
+                        </a>
+
+                        
+                        <div class="currency">
+                            <a style="cursor: pointer;" class="navigation-icon-link navigation1">
+                                <img src="{% static 'images/valute.png' %}" alt="Валюта">
+                                <span>Валюта</span>
+                                <div class="currency-menu">
+                                    <div class="style"></div>
+                                    <div id="currency-item" class="currency-item" data-currency="RUB">
+                                        <span class="cur">RUB</span>
+                                        <span class="name">Российский рубль</span>
+                                    </div>
+                                    <div id="currency-item" class="currency-item" data-currency="USD">
+                                        <span class="cur">USD</span>
+                                        <span class="name">Доллар США</span>
+                                    </div>
+                                    <div id="currency-item" class="currency-item" data-currency="KZT">
+                                        <span class="cur">KZT</span>
+                                        <span class="name">Казахский тенге</span>
+                                    </div>
+                                    <div id="currency-item" class="currency-item" data-currency="KGS">
+                                        <span class="cur">KGS</span>
+                                        <span class="name">Киргизский Сом</span>
+                                    </div>
+                                    <div id="currency-item" class="currency-item" data-currency="UZS">
+                                        <span class="cur">UZS</span>
+                                        <span class="name">Узбекский сум</span>
+                                    </div>
+                                </div>
+
+                        </div></a>
+                        <div class="navigation_auth">
+                            <a style="font-size: 18px; color: white;" href="{% url 'logout' %}">Выход</a>
+                        </div>
+                    </div>
+                </nav>
+            </div>
+        </div>
+
+        <div class="mobile-bottom-nav">
+            <a href="{% url 'personalCabin' %}" class="nav-item"><img src="{% static 'images/home.png' %}" alt=""></a>
+            <a href="{% url 'user_dilivery' %}" class="nav-item"><img src="{% static 'images/dilivery.png' %}"
+                    alt=""></a>
+            <a href="{% url 'user_favorite' %}" class="nav-item"><img src="{% static 'images/favorite.png' %}"
+                    alt=""></a>
+            <a href="{% url 'user_buscet' %}" class="nav-item"><img src="{% static 'images/busket.png' %}" alt=""></a>
+            <a href="{% url 'mobile' %}" style="width: 35px; " class="nav-item"><img
+                    src="{% static 'images/profile.png' %}" alt=""></a>
+        </div>
+    </header>
+
+
+    {% block content %}
+    <h2>Корзина</h2>
+    <hr>
+    <br>
+    {% if cart_items %}
+    <div class="catalog">
+        {% for item in cart_items %}
+        <div class="card" data-id="{{ item.product.id }}">
+            <form action="{% url 'favorite_update' %}" method="post" class="favorite-form">
+                {% csrf_token %}
+                <input type="hidden" name="product_id" value="{{ item.product.id }}">
+                <button type="submit" class="favorite-button">
+                    {% if item.product.id in favorite_product_ids %}
+                    <img src="{% static 'images/heart.png' %}" class="favorite-icon" alt="Избранное" />
+                    {% else %}
+                    <img src="{% static 'images/hert.png' %}" class="favorite-icon" alt="Не в избранном" />
+                    {% endif %}
+                </button>
+            </form>
+            <img src="{% static item.product.photo %}" class="card-image" alt="{{ item.product.title }}" />
+            <h3 class="card-title">{{ item.product.title }}</h3>
+            <h4 class="card-brand">{{ item.product.brand }}</h4>
+
+            <p class="price">{{ item.product.price|convert_currency:current_currency }} {{ current_currency }} (за
+                единицу)</p>
+            
+
+            <div class="cart-actions">
+                <form action="{% url 'cart_update' %}" method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="product_id" value="{{ item.product.id }}">
+                    <input type="hidden" name="action" value="remove">
+                    <button type="submit" {% if item.quantity <= 1 %}disabled{% endif %}>-</button>
+                </form>
+                <p class="quantity">{{ item.quantity }}</p>
+                <form action="{% url 'cart_update' %}" method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="product_id" value="{{ item.product.id }}">
+                    <input type="hidden" name="action" value="add">
+                    <button type="submit">+</button>
+                </form>
+            </div>
+            <form action="{% url 'cart_update' %}" method="post" style="margin-top: 10px;">
+                {% csrf_token %}
+                <input type="hidden" name="product_id" value="{{ item.product.id }}">
+                <input type="hidden" name="action" value="delete">
+                <button type="submit" class="add-to-cart">Удалить из корзины</button>
+            </form>
+        </div>
+        {% endfor %}
+    </div>
+    <div class="cart-summary">
+        <br>
+        <p>Итоговая сумма: <span id="total-price">{{ total_price|convert_currency:current_currency }} {{ current_currency }}</span></p>
+        <form action="{% url 'place_order' %}" method="post">
+            <br>
+            {% csrf_token %}
+            <button type="submit" class="add-to-cart">Оформить заказ</button>
+        </form>
+    </div>
+    {% else %}
+    <div id="cart-container">
+        <p>Ваша корзина пуста.</p>
+    </div>
+    {% endif %}
+    {% endblock %}
+</body>
+<script>
+
+    function test() {
+        const currencyItems = document.querySelectorAll(".currency-item");
+        console.log(currencyItems)
+        currencyItems.forEach(item => {
+            console.log("123")
+            item.addEventListener('click', function () {
+                currencyItems.forEach(i => i.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+    }
+
+
+</script>
+
+</html>

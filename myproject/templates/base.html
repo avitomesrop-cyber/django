@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+
+{% load static %}
+{% load currency_tags %}
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <link rel="icon" href="{% static 'images/shop-icon.png' %}" type="image/x-icon">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <title>{% block title %}Shop{% endblock %}</title>
+</head>
+
+<body>
+    <header>
+        <div class="back">
+            <div class="container">
+                <nav>
+                    <div class="input-search">
+                        <form action="{% url 'personalCabin' %}" method="get">
+                            <input class="search" type="text" name="q" placeholder="Найти товар"
+                                value="{{ query|default:'' }}">
+                            <button type="submit" style="display: none;">Поиск</button>
+                        </form>
+                    </div>
+                    <div class="navigation-links">
+                        <a href="{% url 'personalCabin' %}" class="navigation-icon-link">
+                            <img src="{% static 'images/home.png' %}" alt="Главная">
+                            <span>Главная</span>
+                        </a>
+                        <a href="{% url 'user_dilivery' %}" class="navigation-icon-link">
+                            <img src="{% static 'images/dilivery.png' %}" alt="Доставки">
+                            <span>Доставки</span>
+                        </a>
+                        <a href="{% url 'user_favorite' %}" class="navigation-icon-link">
+                            <img src="{% static 'images/favorite.png' %}" alt="Избранное">
+                            <span>Избранное</span>
+                        </a>
+                        <a href="{% url 'user_buscet' %}" class="navigation-icon-link">
+                            <img src="{% static 'images/busket.png' %}" alt="Корзина">
+                            <span>Корзина</span>
+                        </a>
+
+
+                        <div class="currency">
+                            <a style="cursor: pointer;" class="navigation-icon-link navigation1">
+                                <img src="{% static 'images/valute.png' %}" alt="Валюта">
+                                <span>Валюта</span>
+                                <div class="currency-menu">
+                                    <div class="style"></div>
+                                    <div id="currency-item" class="currency-item" data-currency="RUB">
+                                        <span class="cur">RUB</span>
+                                        <span class="name">Российский рубль</span>
+                                    </div>
+                                    <div id="currency-item" class="currency-item" data-currency="USD">
+                                        <span class="cur">USD</span>
+                                        <span class="name">Доллар США</span>
+                                    </div>
+                                    <div id="currency-item" class="currency-item" data-currency="KZT">
+                                        <span class="cur">KZT</span>
+                                        <span class="name">Казахский тенге</span>
+                                    </div>
+                                    <div id="currency-item" class="currency-item" data-currency="KGS">
+                                        <span class="cur">KGS</span>
+                                        <span class="name">Киргизский Сом</span>
+                                    </div>
+                                    <div id="currency-item" class="currency-item" data-currency="UZS">
+                                        <span class="cur">UZS</span>
+                                        <span class="name">Узбекский сум</span>
+                                    </div>
+                                </div>
+
+                        </div></a>
+                        <div class="navigation_auth">
+                            <a style="font-size: 18px; color: white;" href="{% url 'logout' %}">Выход</a>
+                        </div>
+                    </div>
+                </nav>
+            </div>
+        </div>
+
+        <div class="mobile-bottom-nav">
+            <a href="{% url 'personalCabin' %}" class="nav-item"><img src="{% static 'images/home.png' %}" alt=""></a>
+            <a href="{% url 'user_dilivery' %}" class="nav-item"><img src="{% static 'images/dilivery.png' %}" alt=""></a>
+            <a href="{% url 'user_favorite' %}" class="nav-item"><img src="{% static 'images/favorite.png' %}" alt=""></a>
+            <a href="{% url 'user_buscet' %}" class="nav-item"><img src="{% static 'images/busket.png' %}" alt=""></a>
+            <a href="{% url 'mobile' %}" style="width: 35px;" class="nav-item"><img src="{% static 'images/profile.png' %}" alt=""></a>
+        </div>
+    </header>
+
+    <div class="container">
+        {% block content %}
+        {% endblock %}
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const currencyItems = document.querySelectorAll('.currency-item');
+            const mobileCurrencyItems = document.querySelectorAll('.mobile-currency-item');
+            const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+            
+            // Установка активной валюты при загрузке страницы
+            const savedCurrency = "{{ current_currency|default:'RUB' }}";
+            currencyItems.forEach(item => {
+                if (item.getAttribute('data-currency') === savedCurrency) {
+                    item.classList.add('active');
+                }
+            });
+            mobileCurrencyItems.forEach(item => {
+                if (item.getAttribute('data-currency') === savedCurrency) {
+                    item.classList.add('active');
+                }
+            });
+
+            // Логика смены валюты
+            const handleCurrencyChange = (newCurrency, redirectUrl = null) => {
+                fetch('/set_currency/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                        'X-CSRFToken': csrfToken
+                    },
+                    body: `currency=${newCurrency}`
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        if (redirectUrl) {
+                            window.location.href = redirectUrl;
+                        } else {
+                            window.location.reload();
+                        }
+                    } else {
+                        console.error('Ошибка смены валюты:', data.message);
+                    }
+                })
+                .catch(error => console.error('Ошибка:', error));
+            };
+
+            // Обработчик для основного меню
+            currencyItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    const newCurrency = this.getAttribute('data-currency');
+                    handleCurrencyChange(newCurrency);
+                });
+            });
+
+            // Обработчик для мобильного меню
+            mobileCurrencyItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    const newCurrency = this.getAttribute('data-currency');
+                    // Переход на главную страницу после смены валюты
+                    handleCurrencyChange(newCurrency, "{% url 'personalCabin' %}"); 
+                });
+            });
+        });
+    </script>
+</body>
+</html>

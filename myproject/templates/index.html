@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+{% load static %}
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <link rel="icon" href="{% static 'images/shop-icon.png' %}" type="image/x-icon">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <title>Shop</title>
+</head>
+<style>
+    
+
+</style>
+
+<body>
+    <header>
+        <div class="back">
+            <div class="container">
+                <nav>
+                    <div class="input-search">
+                        <form action="{% url 'home' %}" method="get">
+                            <input class="search" type="text" name="q" placeholder="Найти товар"
+                                value="{{ query|default:'' }}">
+                            <button type="submit" style="display: none;">Поиск</button>
+                        </form>
+                    </div>
+                    <div class="navigation-links">
+                        <a href="{% url 'home' %}" class="navigation-icon-link">
+                            <img src="{% static 'images/home.png' %}" alt="Главная">
+                            <span>Главная</span>
+                        </a>
+                        <a href="{% url 'dilivery' %}" class="navigation-icon-link">
+                            <img src="{% static 'images/dilivery.png' %}" alt="Доставки">
+                            <span>Доставки</span>
+                        </a>
+                        <a href="{% url 'favorite' %}" class="navigation-icon-link">
+                            <img src="{% static 'images/favorite.png' %}" alt="Избранное">
+                            <span>Избранное</span>
+                        </a>
+                        <a href="{% url 'buscet' %}" class="navigation-icon-link">
+                            <img src="{% static 'images/busket.png' %}" alt="Корзина">
+                            <span>Корзина</span>
+                        </a>
+
+                        {% load currency_tags %}
+                        <div class="currency">
+                            <a style="cursor: pointer;" class="navigation-icon-link navigation1">
+                                <img src="{% static 'images/valute.png' %}" alt="Валюта">
+                                <span>Валюта</span>
+                                <div class="currency-menu">
+                                    <div class="style"></div>
+                                    <div id="currency-item" class="currency-item" data-currency="RUB">
+                                        <span class="cur">RUB</span>
+                                        <span class="name">Российский рубль</span>
+                                    </div>
+                                    <div id="currency-item" class="currency-item" data-currency="USD">
+                                        <span class="cur">USD</span>
+                                        <span class="name">Доллар США</span>
+                                    </div>
+                                    <div id="currency-item" class="currency-item" data-currency="KZT">
+                                        <span class="cur">KZT</span>
+                                        <span class="name">Казахский тенге</span>
+                                    </div>
+                                    <div id="currency-item" class="currency-item" data-currency="KGS">
+                                        <span class="cur">KGS</span>
+                                        <span class="name">Киргизский Сом</span>
+                                    </div>
+                                    <div id="currency-item" class="currency-item" data-currency="UZS">
+                                        <span class="cur">UZS</span>
+                                        <span class="name">Узбекский сум</span>
+                                    </div>
+                                </div>
+
+                        </div></a>
+                        <div class="auth">
+                            <a href="{% url 'login' %}" class="navigation_auth">Вход</a>
+                            <a href="{% url 'register' %}" class="navigation_auth">Регистрация</a>
+                        </div>
+                    </div>
+                </nav>
+            </div>
+        </div>
+        </div>
+        </div>
+
+        <div class="mobile-bottom-nav">
+            <a href="{% url 'home' %}" class="nav-item"><img src="{% static 'images/home.png' %}" alt=""></a>
+            <a href="{% url 'dilivery' %}" class="nav-item"><img src="{% static 'images/dilivery.png' %}" alt=""></a>
+            <a href="{% url 'favorite' %}" class="nav-item"><img src="{% static 'images/favorite.png' %}" alt=""></a>
+            <a href="{% url 'buscet' %}" class="nav-item"><img src="{% static 'images/busket.png' %}" alt=""></a>
+            <a href="{% url 'register' %}" style="width: 35px; " class="nav-item"><img
+                    src="{% static 'images/profile.png' %}" alt=""></a>
+        </div>
+
+    </header>
+    <div class="banner">
+        <img src="{% static 'images/Banner.jpg' %}" alt="" class="banner-image">
+    </div>
+
+    <div class="catalog">
+        {% for product in products %}
+        <div class="card" data-id="{{ product.id }}" data-title="{{ product.title }}" data-brand="{{ product.brand }}"
+            data-price="{{ product.price }}" data-image="{{ product.photo }}">
+
+            <img src="{% static 'images/hert.jpg' %}" class="favorite-icon" alt="Избранное" />
+            <img src="{% static product.photo %}" class="card-image" alt="{{ product.title }}" />
+
+            <h3 class="card-title">{{ product.title }}</h3>
+            <h4 class="card-brand">{{ product.brand }}</h4>
+            <p class="price">{{ product.price|convert_currency:current_currency }} {{ current_currency }}</p>
+
+            <button class="add-to-cart">В корзину</button>
+        </div>
+        {% endfor %}
+    </div>
+    {% if not products %}
+    <div class="no-results-message" style="text-align: center;">
+        <p style="font-size: 24px; color: #555;">По вашему запросу ничего не найдено.</p>
+    </div>
+    {% endif %}
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            <h2>Войдите или зарегистрируйтесь</h2>
+            <p>Чтобы добавить товар в корзину, пожалуйста, войдите в свой аккаунт или создайте новый.</p>
+            <div class="modal-buttons">
+                <a href="{% url 'login' %}" class="login-btn">Войти</a>
+                <a href="{% url 'register' %}" class="register-btn">Зарегистрироваться</a>
+            </div>
+        </div>
+    </div>
+</body>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const currentCurrency = "{{ current_currency }}";
+        const currencyItems = document.querySelectorAll('.currency-item');
+
+        currencyItems.forEach(item => {
+            if (item.dataset.currency === currentCurrency) {
+                item.classList.add('active');
+            }
+
+            item.addEventListener('click', function () {
+                const newCurrency = this.getAttribute('data-currency');
+                const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+
+                fetch('{% url "set_currency" %}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                        'X-CSRFToken': csrfToken
+                    },
+                    body: new URLSearchParams({
+                        'currency': newCurrency
+                    })
+                })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.status === 'success') {
+                            window.location.reload();
+                        } else {
+                            console.error('Failed to change currency:', data.message);
+                        }
+                    })
+                    .catch(error => console.error('Error:', error));
+            });
+        });
+    });
+
+    const addToCartButtons = document.querySelectorAll('.add-to-cart, .favorite-icon');
+    const modal = document.getElementById('modal');
+    const closeBtn = document.querySelector('.close-btn');
+
+    addToCartButtons.forEach(button => {
+
+        button.onclick = function () {
+            modal.style.display = 'block';
+        }
+    });
+
+    closeBtn.onclick = function () {
+        modal.style.display = 'none';
+    }
+
+    window.onclick = function (event) {
+        if (event.target == modal) {
+            modal.style.display = 'none';
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+        const cards = document.querySelectorAll(".card");
+        let favorites = JSON.parse(localStorage.getItem("favorites")) || [];
+
+        cards.forEach(card => {
+            const id = card.dataset.id;
+            const icon = card.querySelector(".favorite-icon");
+
+            const isFavorite = favorites.some(item => item.id === id);
+            icon.src = isFavorite ? "{% static 'images/heart.png' %}" : "{% static 'images/hert.png' %}";
+
+        });
+    });
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const currencyItems = document.querySelectorAll('.currency-item');
+
+        currencyItems.forEach(item => {
+            item.addEventListener('click', function () {
+                const newCurrency = this.getAttribute('data-currency');
+                const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+
+                fetch('{% url "set_currency" %}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                        'X-CSRFToken': csrfToken
+                    },
+                    body: new URLSearchParams({
+                        'currency': newCurrency
+                    })
+                })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.status === 'success') {
+                            window.location.reload();
+                        } else {
+                            console.error(data.message);
+                        }
+                    })
+                    .catch(error => console.error('Error:', error));
+            });
+        });
+    });
+
+
+</script>
+
+</html>

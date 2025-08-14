@@ -1,0 +1,56 @@
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background: #f5f5f5;
+    padding: 30px;
+    margin: 0;
+  }
+  
+  .product-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    justify-content: flex-start;
+  }
+  
+  .product-card {
+    width: 280px;
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 1px 6px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    transition: box-shadow 0.3s ease;
+    cursor: pointer;
+  }
+  
+  .product-card:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  }
+  
+  .product-card img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  
+  .product-card h3 {
+    font-size: 18px;
+    margin: 12px 16px 6px;
+    color: #222;
+    line-height: 1.2em;
+    height: 2.4em;
+    overflow: hidden;
+  }
+  
+  .price {
+    color: #b20058;
+    font-weight: 700;
+    font-size: 20px;
+    margin: 6px 16px;
+  }
+  
+  .brand {
+    font-size: 14px;
+    color: #777;
+    margin: 0 16px 12px;
+  }
+  

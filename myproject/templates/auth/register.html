@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+<head>
+    {% load static %}
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <link rel="icon" href="{% static 'images/shop-icon.png' %}" type="image/x-icon">
+    <title>Регистрация</title>
+    {% load bootstrap5 %}
+    {% bootstrap_css %}
+    {% bootstrap_javascript %}
+    <style>
+        .errorlist {
+            color: #dc3545;
+            padding-left: 0;
+            list-style: none;
+            font-size: 0.875em;
+            margin-top: 0.25rem;
+        }
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        .form-check-input {
+            margin-top: 0.2em;
+        }
+        
+      
+    </style>
+</head>
+
+<body style="background-color: #cecece;">
+    <section class="vh-100">
+        <div class="container h-100">
+            <div class="row d-flex justify-content-center align-items-center h-100">
+                <div class="col-12 col-md-8 col-lg-6 col-xl-5">
+                    <div class="card text-black" style="border-radius: 25px;">
+                        <div class="card-body p-4 p-md-5">
+                            <p class="text-center h1 fw-bold mb-5 mt-4">Регистрация</p>
+                            <form class="mx-1 mx-md-4" method="POST">
+                                {% csrf_token %}
+
+                                {% if registerform.non_field_errors %}
+                                <div class="alert alert-danger">
+                                    {{ registerform.non_field_errors }}
+                                </div>
+                                {% endif %}
+
+                                <div class="form-group">
+                                    {{ registerform.username }}
+                                    {{ registerform.username.errors }}
+                                </div>
+
+                                <div class="form-group">
+                                    {{ registerform.email }}
+                                    {{ registerform.email.errors }}
+                                </div>
+
+                                <div class="form-group">
+                                    {{ registerform.first_name }}
+                                    {{ registerform.first_name.errors }}
+                                </div>
+
+                                <div class="form-group">
+                                    {{ registerform.last_name }}
+                                    {{ registerform.last_name.errors }}
+                                </div>
+
+                                <div class="form-group">
+                                    {{ registerform.password1 }}
+                                    {{ registerform.password1.errors }}
+                                </div>
+
+                                <div class="form-group">
+                                    {{ registerform.password2 }}
+                                    {{ registerform.password2.errors }}
+                                </div>
+
+                                <div class="form-check d-flex justify-content-center mb-5">
+                                    <input class="form-check-input me-2" type="checkbox" value="" id="form2Example3c" required />
+                                    <label class="form-check-label" for="form2Example3c">
+                                        Я согласен со всеми условиями <a href="#!">Пользовательского соглашения</a>
+                                    </label>
+                                </div>
+
+                                <div class="d-flex justify-content-center mx-4 mb-3 mb-lg-4">
+                                    <button type="submit" class="btn btn-primary btn-lg w-100">Зарегистрироваться</button>
+                                </div>
+                            </form>
+                            <p class="text-center mt-3">Уже есть аккаунт? <a href="{% url 'login' %}">Войти</a></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</body>
+</html>
